@@ -43,9 +43,13 @@ namespace TinyExpedition.Game
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            // 가로 화면 기준. 세로 길이에 맞춰 늘려서 화면 비율이 달라도 위아래가 잘리지 않는다.
+            // 가로 화면 기준 1920x1080이 어느 쪽으로도 잘리지 않게 Expand로 맞춘다.
+            // 16:9보다 길면(폴드 커버 화면 21:9) 높이 1080에 맞추고 좌우가 넓어지며,
+            // 16:9보다 정사각에 가까우면(폴드 펼친 화면 약 1.1:1) 폭 1920에 맞추고 위아래가 넓어진다.
+            // (높이 고정이면 펼친 화면에서 캔버스 폭이 약 1200이 되어 턴제 HUD·모집 결과가 겹친다.)
+            // CanvasScaler는 매 프레임 화면 크기를 다시 보므로 접기·펼치기에도 따라간다.
             scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {

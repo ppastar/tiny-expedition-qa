@@ -29,10 +29,11 @@ namespace TinyExpedition.Game
             if (_cache.TryGetValue(characterId, out var cached)) return cached;
             Sprite sprite = null;
             var path = FileFor(_dir, characterId);
-            if (File.Exists(path))
+            var bytes = StreamingFiles.TryReadAllBytes(path);
+            if (bytes != null)
             {
                 var tex = new Texture2D(2, 2);
-                if (tex.LoadImage(File.ReadAllBytes(path)))
+                if (tex.LoadImage(bytes))
                     sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
                 else
                     Debug.LogWarning("그림 파일을 읽지 못했습니다: " + path);

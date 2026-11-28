@@ -10,6 +10,8 @@ namespace TinyExpedition.Game
     /// <summary>
     /// 개발 빌드 전용 자동 플레이(빌드 스모크 테스트).
     /// 실행: TinyExpedition.exe -qaAutoplay &lt;결과 폴더&gt;
+    /// Android: adb shell am start -n com.ppastar.tinyexpedition/com.unity3d.player.UnityPlayerGameActivity --es qaAutoplay autoplay
+    ///   (상대 경로는 Application.persistentDataPath 아래. 결과는 logcat의 [QA-AUTOPLAY] 줄과 adb pull로 본다.)
     /// 홈 → 10연 모집 → 보유 캐릭터 → 원정 1-1 전투 → 미니게임 한 판 → 턴제 T-1 전투(2.5D 무대)를 실제 빌드에서 진행하고
     /// 단계마다 스크린샷을 남긴 뒤 종료한다. 실패하면 종료 코드 1.
     /// 출시 빌드에는 컴파일되지 않는다.
@@ -22,11 +24,32 @@ namespace TinyExpedition.Game
         private string _outDir;
         private int _step;
 
+        /// <summary>Android에서 결과 폴더를 넘기는 인텐트 extra 이름.</summary>
+        public const string IntentExtra = "qaAutoplay";
+
         public static string OutDirFromArgs()
         {
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == Arg) return args[i + 1];
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // Android 앱에는 명령줄 인자가 없어서 시작 인텐트의 문자열 extra로 받는다.
+            try
+            {
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var intent = activity.Call<AndroidJavaObject>("getIntent"))
+                {
+                    var dir = intent.Call<string>("getStringExtra", IntentExtra);
+                    if (!string.IsNullOrEmpty(dir))
+                        return Path.IsPathRooted(dir) ? dir : Path.Combine(Application.persistentDataPath, dir);
+                }
+            }
+            catch (Exception e)
+            {
+                Log("인텐트를 읽지 못함: " + e.Message);
+            }
+#endif
             return null;
         }
 

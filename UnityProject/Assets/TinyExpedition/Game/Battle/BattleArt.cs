@@ -84,9 +84,10 @@ namespace TinyExpedition.Game.Battle
             {
                 _manifest = new Dictionary<string, ManifestUnit>();
                 var path = Path.Combine(ArtDir, "manifest.json");
-                if (File.Exists(path))
+                var json = StreamingFiles.TryReadAllText(path);
+                if (json != null)
                 {
-                    var parsed = JsonUtility.FromJson<Manifest>(File.ReadAllText(path));
+                    var parsed = JsonUtility.FromJson<Manifest>(json);
                     if (parsed?.units != null)
                         foreach (var u in parsed.units) _manifest[u.key] = u;
                 }
@@ -97,9 +98,10 @@ namespace TinyExpedition.Game.Battle
         private static Sprite LoadLayer(string key, string layer, float ppu)
         {
             var path = Path.Combine(ArtDir, key + "." + layer + ".png");
-            if (!File.Exists(path)) return null;
+            var bytes = StreamingFiles.TryReadAllBytes(path);
+            if (bytes == null) return null;
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = key + "." + layer, wrapMode = TextureWrapMode.Clamp };
-            if (!tex.LoadImage(File.ReadAllBytes(path), true))
+            if (!tex.LoadImage(bytes, true))
             {
                 Debug.LogWarning("전투 그림 파일을 읽지 못했습니다: " + path);
                 return null;

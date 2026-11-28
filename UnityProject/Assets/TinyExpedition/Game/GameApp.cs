@@ -73,7 +73,7 @@ namespace TinyExpedition.Game
         private void Init(GameAppOptions opts)
         {
             _opts = opts;
-            var db = GameDatabase.Load(f => File.ReadAllText(Path.Combine(opts.DataDir, f)));
+            var db = GameDatabase.Load(f => StreamingFiles.ReadAllText(Path.Combine(opts.DataDir, f)));
             var errors = DataValidator.Validate(db).Where(i => i.Level == IssueLevel.Error).ToList();
             foreach (var e in errors) Debug.LogError("데이터 오류: " + e);
 
@@ -97,6 +97,7 @@ namespace TinyExpedition.Game
 
             var canvas = UiKit.CreateCanvas(transform);
             _root = UiKit.Panel_("Root", canvas.transform, UiKit.Bg);
+            _root.gameObject.AddComponent<SafeAreaFitter>().ApplyIfChanged(); // 펀치홀·노치 영역을 피한다
             ShowHome();
         }
 

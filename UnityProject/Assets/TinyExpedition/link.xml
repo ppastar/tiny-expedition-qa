@@ -1,0 +1,4 @@
+<!-- IL2CPP(Android) 코드 스트리핑이 Newtonsoft.Json이 리플렉션으로 만드는 기획 데이터·세이브 타입을 지우지 않게 보존한다. -->
+<linker>
+  <assembly fullname="TinyExpedition.Core" preserve="all" />
+</linker>
